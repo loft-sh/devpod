@@ -116,7 +116,6 @@ spec:
   # nodeName: kind1-control-plane
   # nodeSelector:
   #   kubernetes.io/os: linux
-  serviceAccount: ztunnel
   serviceAccountName: ztunnel
   # terminationGracePeriodSeconds: 30
   volumes:
