@@ -7,7 +7,6 @@ import (
 	"path"
 	"path/filepath"
 	"reflect"
-	"regexp"
 	"strings"
 	"time"
 
@@ -716,10 +715,8 @@ exec "$$@"
 		config.DockerIDLabel: r.ID,
 	}
 	for k, v := range additionalLabels {
-		// Escape $ and ' to prevent substituting local environment variables!
-		label := regexp.MustCompile(`\$`).ReplaceAllString(v, "$$$$")
-		label = regexp.MustCompile(`'`).ReplaceAllString(label, `\'\'`)
-		labels.Add(k, label)
+		// Escape $ to prevent Compose from substituting local environment variables.
+		labels.Add(k, strings.ReplaceAll(v, "$", "$$"))
 	}
 
 	overrideService := &composetypes.ServiceConfig{
