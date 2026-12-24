@@ -76,7 +76,7 @@ func GetExtendedBuildInfo(ctx *config.SubstitutionContext, imageBuildInfo *confi
 	}
 
 	contextPath := config.GetContextPath(devContainerConfig.Config)
-	buildInfo, err := getFeatureBuildOptions(contextPath, imageBuildInfo, target, features)
+	buildInfo, err := getFeatureBuildOptions(contextPath, imageBuildInfo, mergedImageMetadataConfig, target, features)
 	if err != nil {
 		return nil, err
 	}
@@ -89,8 +89,13 @@ func GetExtendedBuildInfo(ctx *config.SubstitutionContext, imageBuildInfo *confi
 	}, nil
 }
 
-func getFeatureBuildOptions(contextPath string, imageBuildInfo *config.ImageBuildInfo, target string, features []*config.FeatureSet) (*BuildInfo, error) {
-	containerUser, remoteUser := findContainerUsers(imageBuildInfo.Metadata, "", imageBuildInfo.User)
+// getFeatureBuildOptions prepares the feature build. mergedMetadata includes the
+// base image metadata, feature metadata and the devcontainer.json itself, so a
+// remoteUser/containerUser configured in devcontainer.json is honoured when
+// writing _REMOTE_USER/_CONTAINER_USER for feature install scripts
+// (see https://github.com/loft-sh/devpod/issues/1991).
+func getFeatureBuildOptions(contextPath string, imageBuildInfo *config.ImageBuildInfo, mergedMetadata *config.ImageMetadataConfig, target string, features []*config.FeatureSet) (*BuildInfo, error) {
+	containerUser, remoteUser := findContainerUsers(mergedMetadata, "", imageBuildInfo.User)
 
 	// copy features
 	featureFolder := filepath.Join(contextPath, config.DevPodContextFeatureFolder)
